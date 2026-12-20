@@ -5,6 +5,7 @@
   var LS = {
     theme: 'fc3.theme', cfg: 'fc3.cfg', ncm: 'fc3.ncmCk', qq: 'fc3.qqCk',
     recent: 'fc3.recent', comm: 'fc3.comm', vol: 'fc3.vol', loop: 'fc3.loop',
+    loopLimit: 'fc3.loopLimit',
     token: 'fc3.token', user: 'fc3.user', users: 'fc3.localUsers', qqUser: 'fc3.qqUser', miniPos: 'fc3.miniPos'
   };
   var DEF = {
@@ -151,7 +152,7 @@
   var S = {
     view: 'home', queue: [], qi: -1, playing: false, trial: false, cap: 0, trialEnded: false, br: 0, note: '',
     ncmCk: read(LS.ncm, ''), qqCk: read(LS.qq, ''),
-    recent: readJSON(LS.recent, []), loop: read(LS.loop, 'seq'), vol: Number(read(LS.vol, '0.7')),
+    recent: readJSON(LS.recent, []), loop: read(LS.loop, 'seq'), loopLimit: Math.max(0, parseInt(read(LS.loopLimit, '0'), 10) || 0), oneCount: 0, vol: Number(read(LS.vol, '0.7')),
     search: { q: '', src: 'netease', res: { netease: null, qq: null }, err: { netease: '', qq: '' }, loading: { netease: false, qq: false } },
     pl: { id: '', name: '', cover: '', songs: [], done: false, fetching: false, rendered: 0, ids: {}, total: 0 }
   };
@@ -167,28 +168,79 @@
   function currentUser() { return AUTH.user; }
 
   function normUser(u) {
-    return { id: u.id, phone: u.phone || '', nickname: u.nick || u.nickname || ('云友' + u.id), avatar: u.avatar || '', bio: u.bio || '' };
+    return {
+      id: u.id,
+      email: u.email || (String(u.phone || '').indexOf('@') >= 0 ? u.phone : ''),
+      phone: u.phone || '',
+      nickname: u.nickname || u.nick || ('云友' + u.id),
+      avatar: u.avatar || '',
+      bio: u.bio || ''
+    };
   }
+
+  function postAuth(path, body) {
+    if (!online()) return Promise.reject(new Error('没连后端，账号必须保存在服务器'));
+    return api(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (j) {
+      if (j && j.token && j.user) authSet(j.token, normUser(j.user));
+      return j;
+    });
+  }
+
+  function emailCode(email, purpose) {
+    email = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Promise.reject(new Error('邮箱格式不正确'));
+    return postAuth('/api/v4/auth/email/code', { email: email, purpose: purpose || 'login' });
+  }
+
+  function registerEmail(payload) {
+    return postAuth('/api/v4/auth/email/register', {
+      email: String(payload.email || '').trim().toLowerCase(),
+      code: String(payload.code || '').trim(),
+      pass: payload.password || '',
+      nick: String(payload.nickname || '').trim()
+    }).then(function (j) { return AUTH.user; });
+  }
+
+  function loginEmail(email, password) {
+    return postAuth('/api/v4/auth/email/login', {
+      email: String(email || '').trim().toLowerCase(),
+      pass: password || ''
+    }).then(function () { return AUTH.user; });
+  }
+
+  function loginEmailCode(email, code) {
+    return postAuth('/api/v4/auth/email/code-login', {
+      email: String(email || '').trim().toLowerCase(),
+      code: String(code || '').trim()
+    }).then(function () { return AUTH.user; });
+  }
+
+  function passwordStrength(pass, email) {
+    pass = String(pass || '');
+    var score = 0;
+    if (pass.length >= 8) score += 1;
+    if (pass.length >= 12) score += 1;
+    if (/[a-z]/.test(pass) && /[A-Z]/.test(pass)) score += 1;
+    if (/\d/.test(pass)) score += 1;
+    if (/[^A-Za-z0-9]/.test(pass)) score += 1;
+    if (/^(.)\1{7,}$/.test(pass) || /12345678|password|qwerty/i.test(pass)) score = Math.min(score, 1);
+    var local = String(email || '').split('@')[0];
+    if (local.length >= 3 && pass.toLowerCase().indexOf(local.toLowerCase()) >= 0) score = Math.min(score, 1);
+    if (score <= 1) return { score: 1, label: '弱', color: '#ff6b6b' };
+    if (score <= 3) return { score: 2, label: '中等', color: '#ffc857' };
+    return { score: 3, label: '强', color: '#43d9a3' };
+  }
+
   function register(phone, password, nickname) {
-    phone = String(phone || '').trim();
-    nickname = String(nickname || '').trim();
-    if (!/^1\d{10}$/.test(phone)) return Promise.reject(new Error('手机号要 11 位，且以 1 开头'));
-    if (String(password || '').length < 6) return Promise.reject(new Error('密码至少 6 位'));
-    if (!online()) return Promise.reject(new Error('没连后端，账号必须存后端'));
-    return api('/api/v4/auth/register', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: phone, pass: password, nick: nickname })
-    }).then(function (j) { authSet(j.token, normUser(j.user)); return AUTH.user; });
+    return registerEmail({ email: phone, password: password, nickname: nickname, code: '' });
   }
 
   function login(phone, password) {
-    phone = String(phone || '').trim();
-    if (!phone) return Promise.reject(new Error('先填手机号'));
-    if (!online()) return Promise.reject(new Error('没连后端，账号必须存后端'));
-    return api('/api/v4/auth/login', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: phone, pass: password })
-    }).then(function (j) { authSet(j.token, normUser(j.user)); return AUTH.user; });
+    return loginEmail(phone, password);
   }
 
   function logout() {
@@ -523,7 +575,7 @@
     if (i >= S.queue.length) i = 0;
     var s = S.queue[i]; if (!s) return;
     S.qi = i; S.trial = false; S.cap = 0; S.trialEnded = false; S.br = 0; S.retryQQ = 0;
-    S.netRetry = 0; S.stallRetry = 0;
+    S.netRetry = 0; S.stallRetry = 0; S.oneCount = 0;
     var token = ++PLAY_TOKEN;
     emit('song', s);
     try {
@@ -569,7 +621,20 @@
   }
   function next(auto) {
     if (!S.queue.length) return;
-    if (S.loop === 'one' && auto) { audio.currentTime = 0; audio.play().catch(function () {}); return; }
+    if (S.loop === 'one' && auto) {
+      S.oneCount = (S.oneCount || 0) + 1;
+      var limit = S.loopLimit || 0;
+      if (limit > 0 && S.oneCount >= limit) {
+        /* 达到设定播放遍数：重置计数并按列表/随机规则进入下一首 */
+        S.oneCount = 0;
+        emit('loopcount', { count: limit, limit: limit, finished: true });
+      } else {
+        audio.currentTime = 0;
+        audio.play().catch(function () {});
+        emit('loopcount', { count: S.oneCount, limit: limit, finished: false });
+        return;
+      }
+    }
     if (S.loop === 'rand') { playAt(Math.floor(Math.random() * S.queue.length)); return; }
     playAt(S.qi + 1);
   }
@@ -578,8 +643,16 @@
     if (audio.currentTime > 4) { audio.currentTime = 0; return; }
     playAt(S.qi - 1);
   }
-  function setLoop(m) { S.loop = m || 'seq'; write(LS.loop, S.loop); emit('loop', S.loop); }
-  function setSeek(t) { try { audio.currentTime = t; } catch (e) {} }
+  function setLoop(m) { S.loop = m || 'seq'; S.oneCount = 0; write(LS.loop, S.loop); emit('loop', S.loop); emit('loopcount', { count: 0, limit: S.loopLimit || 0 }); }
+  function setLoopLimit(n) {
+    n = Math.max(0, Math.min(999, parseInt(n, 10) || 0));
+    S.loopLimit = n;
+    S.oneCount = 0;
+    write(LS.loopLimit, String(n));
+    emit('looplimit', n);
+    emit('loopcount', { count: 0, limit: n });
+  }
+  function setSeek(t) { try { audio.currentTime = t; } catch (e) {} try { syncMediaPosition(); } catch (e) {} }
   function setVol(v) { S.vol = Math.max(0, Math.min(1, v)); audio.volume = S.vol; write(LS.vol, String(S.vol)); emit('vol', S.vol); }
 
   /* 试听片段本身可能不足 60 秒：按真实时长收紧 cap，避免"没播完就跳下一首" */
@@ -681,17 +754,78 @@
     }, 2500);
   });
 
-  function setupMedia(s) {
+  /* 系统媒体控制：锁屏 / 通知栏 / 控制中心 / 蓝牙耳机 / 车机 / OEM 原子随身听 */
+  function mediaAbs(u) {
+    if (!u) return '';
+    if (/^https?:|^data:|^blob:/.test(u)) return u;
+    try { return new URL(u, location.href).href; } catch (e) { return u; }
+  }
+  function syncMediaPosition() {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    var s = current(); if (!s) return;
+    var d = audio.duration;
+    if (!isFinite(d) || d <= 0) return;
+    var t = Number(audio.currentTime) || 0;
+    t = Math.max(0, Math.min(t, d));
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: d,
+        playbackRate: (isFinite(audio.playbackRate) && audio.playbackRate > 0) ? audio.playbackRate : 1,
+        position: t
+      });
+    } catch (e) {}
+  }
+  function syncMediaState() {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: s.name, artist: s.artist, album: s.album || '流体云音乐',
-        artwork: s.cover ? [{ src: s.cover, sizes: '512x512', type: 'image/jpeg' }] : []
-      });
-      navigator.mediaSession.setActionHandler('play', toggle);
-      navigator.mediaSession.setActionHandler('pause', toggle);
-      navigator.mediaSession.setActionHandler('previoustrack', prev);
-      navigator.mediaSession.setActionHandler('nexttrack', function () { next(false); });
+      navigator.mediaSession.playbackState = current() ? ((!audio.paused && !audio.ended) ? 'playing' : 'paused') : 'none';
+    } catch (e) {}
+  }
+  function mediaSeekTo(t) {
+    var d = audio.duration;
+    if (!isFinite(d) || d <= 0) return;
+    t = Number(t);
+    if (!isFinite(t)) return;
+    try { audio.currentTime = Math.max(0, Math.min(t, d)); } catch (e) {}
+    syncMediaPosition();
+  }
+  function setupMedia(s) {
+    if (!('mediaSession' in navigator)) return;
+    var ms = navigator.mediaSession;
+    try {
+      var cover = s.cover || s.pic || '';
+      var art = cover ? [{ src: mediaAbs(cover), sizes: '512x512', type: 'image/jpeg' }] : [];
+      if (window.MediaMetadata) {
+        ms.metadata = new MediaMetadata({
+          title: s.name || '流体云音乐', artist: s.artist || '', album: s.album || '流体云音乐', artwork: art
+        });
+      }
+      if (!setupMedia.bound) {
+        setupMedia.bound = true;
+        var set = function (name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} };
+        set('play', function () { if (current()) audio.play().catch(function () {}); });
+        set('pause', function () { audio.pause(); });
+        set('stop', function () { audio.pause(); try { audio.currentTime = 0; } catch (e) {} });
+        set('previoustrack', prev);
+        set('nexttrack', function () { next(false); });
+        set('seekto', function (d) {
+          if (!d) return;
+          if (d.fastSeek && typeof audio.fastSeek === 'function' && d.seekTime != null) {
+            try { audio.fastSeek(d.seekTime); syncMediaPosition(); return; } catch (e) {}
+          }
+          if (d.seekTime != null) mediaSeekTo(d.seekTime);
+        });
+        set('seekbackward', function (d) { mediaSeekTo((audio.currentTime || 0) - ((d && d.seekOffset) || 10)); });
+        set('seekforward', function (d) { mediaSeekTo((audio.currentTime || 0) + ((d && d.seekOffset) || 10)); });
+        ['loadedmetadata', 'durationchange', 'seeked', 'ratechange', 'timeupdate'].forEach(function (ev) {
+          audio.addEventListener(ev, syncMediaPosition);
+        });
+        ['play', 'pause', 'ended', 'emptied'].forEach(function (ev) {
+          audio.addEventListener(ev, syncMediaState);
+        });
+      }
+      syncMediaState();
+      syncMediaPosition();
     } catch (e) {}
   }
 
@@ -712,6 +846,25 @@
       if (!m) return;
       var s = m[3].replace(/\[.*?\]/g, '').trim();
       if (s) out.push({ t: Number(m[1]) * 60 + Number(m[2]), s: s });
+    });
+    return out.sort(function (a, b) { return a.t - b.t; });
+  }
+  /* 网易云逐字 YRC：[行起ms,行时长ms](字起ms,字时长ms,0)文本… */
+  function parseYRC(txt) {
+    var out = [];
+    String(txt || '').split(/\r?\n/).forEach(function (ln) {
+      var lm = ln.match(/^\s*\[(\d+),(\d+)\](.*)$/);
+      if (!lm) return;
+      var t = Number(lm[1]) / 1000, dur = Number(lm[2]) / 1000;
+      var rest = lm[3] || '', words = [], s = '';
+      var re = /\((\d+),(\d+),\d+\)([^(]*)/g, m;
+      while ((m = re.exec(rest))) {
+        var wt = Number(m[1]) / 1000, wd = Math.max(0.05, Number(m[2]) / 1000);
+        var ws = (m[3] || '').replace(/\s+/g, ' ');
+        if (ws) { words.push({ t: wt, d: wd, s: ws }); s += ws; }
+      }
+      s = s.trim();
+      if (s) out.push({ t: t, dur: dur, s: s, w: words.length ? words : null });
     });
     return out.sort(function (a, b) { return a.t - b.t; });
   }
@@ -736,13 +889,15 @@
       : ncm('/lyric', { id: song.id }).then(function (j) {
           return {
             main: (j.lrc && j.lrc.lyric) || '',
+            yrc: (j.yrc && j.yrc.lyric) || '',
             tr: (j.tlyric && j.tlyric.lyric) || '',
             ro: (j.romalrc && j.romalrc.lyric) || ''
           };
         });
     job.then(function (d) {
       if (lyricFor !== song.id + song.src) return;
-      var main = parseLRC(d.main);
+      var yrc = parseYRC(d.yrc);
+      var main = yrc.length ? yrc : parseLRC(d.main);
       if (d.tr) attachSub(main, parseLRC(d.tr), 'tr');
       if (d.ro) attachSub(main, parseLRC(d.ro), 'ro');
       lyr = main;
@@ -938,12 +1093,14 @@
     on: on, emit: emit, theme: function () { return theme; }, applyTheme: applyTheme, toggleTheme: toggleTheme,
     esc: esc, https: https, fmt: fmt, ago: ago, bigNum: bigNum, parseInterval: parseInterval, http: http,
     register: register, login: login, logout: logout, refreshMe: refreshMe, user: currentUser,
+    emailCode: emailCode, registerEmail: registerEmail, loginEmail: loginEmail,
+    loginEmailCode: loginEmailCode, passwordStrength: passwordStrength,
     ncm: ncm, mapNcmSong: mapNcmSong, findArtistId: findArtistId, findAlbumId: findAlbumId,
     artistInfo: artistInfo, artistAlbums: artistAlbums, albumInfo: albumInfo, qqSearch: qqSearch, qqRepair: qqRepair, qqDebug: qqDebug, qqPlaylists: qqPlaylists, qqPlaylistSongs: qqPlaylistSongs, qqUin: qqUin, songURL: songURL,
     topPlaylists: topPlaylists, newSongs: newSongs, myPlaylists: myPlaylists,
     playlistDetail: playlistDetail, playlistTracks: playlistTracks, account: account,
-    playList: playList, playAt: playAt, toggle: toggle, next: next, prev: prev,
-    current: current, setSeek: setSeek, setVol: setVol, setLoop: setLoop, audio: audio,
+    playList: playList, playAt: playAt, toggle: toggle, next: next, prev: prev, mediaSessionV2: true, syncMedia: function () { setupMedia(current() || { name: '流体云音乐', artist: '', album: '' }); syncMediaState(); syncMediaPosition(); },
+    current: current, setSeek: setSeek, setVol: setVol, setLoop: setLoop, setLoopLimit: setLoopLimit, audio: audio,
     lyric: function () { return lyr; }, loadComments: loadComments,
     backendVer: backendVer, probeRelay: probeRelay, getBVer: function () { return BV; }, ncmQR: ncmQR, ncmQRCheck: ncmQRCheck, saveNcmCookie: saveNcmCookie, saveQQCookie: saveQQCookie, qqProfile: qqProfile, qqAccount: qqAccount, qqLogout: qqLogout, ncmLogout: ncmLogout, ncmProfile: ncmProfile,
     qqQR: qqQR, qqQRCheck: qqQRCheck,
