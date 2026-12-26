@@ -1151,7 +1151,7 @@
   function paintBadges(extra) {
     var s = App.current(); if (!s) return;
     var b = [];
-    var q = S.br ? (S.br >= 320 ? 'HQ极高' : Math.round(S.br / 1000) + 'kbps') : 'HQ极高';
+    var q = (window.FCQuality && FCQuality.badge) ? FCQuality.badge(S.br || 0, s.src) : (S.br ? (S.br >= 320 ? 'HQ极高' : Math.round(S.br / 1000) + 'kbps') : 'HQ极高');
     b.push('<span class="bg" data-badge="q">' + esc(q) + '</span>');
     var lyc = s.src === 'qq' ? 'Vkeys·LRC' : '网易云·LRC';
     var hasLrc = cleanLyric(App.lyric()).length > 0;
@@ -1179,6 +1179,7 @@
       var s = App.current() || {};
       var k = el.dataset.badge;
       if (k === 'q') {
+        if (window.FC2027 && FC2027.openQualitySheet) { tip.hidden = true; FC2027.openQualitySheet(); return; }
         var br = (S && S.br) ? Math.round(S.br / 1000) + ' kbps' : '未知码率';
         tip.innerHTML = '<b>' + (S && S.br >= 320 ? '极高音质' : '标准音质') + '</b>' +
           '<p>码率 ' + br + ' · 音源 ' + (s.src === 'qq' ? 'QQ 音乐' : '网易云音乐') + '</p>';
@@ -1643,7 +1644,7 @@
       '<div class="li" id="liTheme"><div class="lt"><b>主题</b><small>' + (App.theme() === 'dark' ? '深色' : '浅色') + '</small></div><span class="st">切换</span></div>' +
       '<div class="li" id="liFx"><div class="lt"><b>音效引擎</b><small>' + (window.FX && FX.on() ? '已开启 · ' + esc(FX.name()) : '耳机 EQ / 声场 / 低音增强') + '</small></div><span class="st ' + (window.FX && FX.on() ? 'on' : '') + '">' + (window.FX && FX.on() ? '调整' : '开启') + '</span></div>' +
       '<div class="li" id="liLink"><div class="lt"><b>系统联动</b><small>' + (window.LiutiNative ? '自检 / 通知卡 / 控制中心磁贴 / 深度联动' : '网页 Media Session 状态 / 歌词行 / 联动说明') + '</small></div><span class="st ' + (window.LiutiNative ? 'on' : '') + '">' + (window.LiutiNative ? '自检' : '查看') + '</span></div>' +
-      '<div class="li" id="liApk"><div class="lt"><b>Android 版</b><small>' + (window.LiutiNative ? '已安装 · ' + (function(){try{return 'V'+LiutiNative.version()}catch(e){return 'V8'}})() + ' · 全安卓系统媒体卡 / 原子随身听 / 桌面歌词' : '下载 V8.11.0 APK：ColorOS / 三星 One UI / HarmonyOS 安卓兼容版 / OriginOS / HyperOS 多品牌系统联动') + '</small></div><span class="st ' + (window.LiutiNative ? 'on' : '') + '">' + (window.LiutiNative ? '原生' : '下载') + '</span></div>' +
+      '<div class="li" id="liApk"><div class="lt"><b>Android 版</b><small>' + (window.LiutiNative ? '已安装 · ' + (function(){try{return 'V'+LiutiNative.version()}catch(e){return 'V8'}})() + ' · 全安卓系统媒体卡 / 原子随身听 / 桌面歌词' : '下载 V9.0.0 APK：流体云桌面组件（2×2 / 4×2 / 4×1）+ ColorOS / 三星 One UI / HarmonyOS / OriginOS / HyperOS 多品牌系统联动') + '</small></div><span class="st ' + (window.LiutiNative ? 'on' : '') + '">' + (window.LiutiNative ? '原生' : '下载') + '</span></div>' +
       '<div class="li" id="liSet"><div class="lt"><b>服务与接口</b><small>后端地址 / 网易云 API / QQ 元数据</small></div><span class="st">设置</span></div>' +
       '<div class="li"><div class="lt"><b>页面版本</b><small>' + esc(buildVer()) + ' · 长按可复制链接强制刷新</small></div><span class="st">' + (App.online() ? '在线' : '离线') + '</span></div>' +
       '</div>');
@@ -1678,7 +1679,7 @@
       if (t.closest('#liFx')) { if (window.FX) FX.open(); return; }
       if (t.closest('#liApk')) {
         if (window.LiutiNative) return toast('已经是原生版了');
-        location.href = 'download/liutiyun-v8.11.0.apk';
+        location.href = 'download/liutiyun-v9.0.0.apk';
         return;
       }
       var row = t.closest('.row');
@@ -1887,7 +1888,7 @@
           '<div class="ncmimp-info"><b>' + esc(p.name || '未命名歌单') + '</b><small>' + (p.special ? '红心歌单 · ' : '') + (p.count || 0) + ' 首</small></div>' +
           '<span class="ncmimp-go">加入</span></div>';
       }).join('');
-      if (note) note.textContent = '只能加入你自己创建的网易云歌单；点一下歌单即可把当前歌曲加入。QQ 音乐歌单这次不做。';
+      if (note) note.textContent = '只能加入你自己创建的网易云歌单；点一下歌单即可把当前歌曲加入。QQ 歌曲请用歌曲菜单里的「加入 QQ 音乐歌单」。';
     }).catch(function (e) {
       var m = (e && e.message) || '读取歌单失败';
       if (/登录|未登录|失效/.test(m)) showNcmImpLogin(m);
