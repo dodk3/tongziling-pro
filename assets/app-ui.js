@@ -1243,7 +1243,7 @@
   var pendingQQPlay = -1;
   var lyrItems = [];
   var lastLyrIdx = -2;
-  var lyrCur = 0, lyrKey = '', lyrPauseUntil = 0, lyrDragging = false, lyrPlaced = false;
+  var lyrCur = 0, lyrKey = '', lyrPauseUntil = 0, lyrDragging = false, lyrPlaced = false, lyrRefineTimer = 0, lyrRefineTimer2 = 0;
 
   function lyrTrackEl() { return $('#lyrTrack'); }
 
@@ -1253,7 +1253,11 @@
     if (!box || !track || !el) return;
     var boxH = box.clientHeight;
     var maxY = Math.max(0, track.scrollHeight - boxH);
-    var want = el.offsetTop - boxH * 0.34;
+    /* Pro 歌词舞台：当前行严格居中（与 Folia/Mineradio 全屏歌词一致）；标准版保持原来的上置基线 */
+    var isPro = document.documentElement.getAttribute('data-skin') === 'pro';
+    var want = isPro
+      ? el.offsetTop + (el.offsetHeight || 0) / 2 - boxH * 0.5
+      : el.offsetTop - boxH * 0.34;
     lyrCur = Math.max(0, Math.min(want, maxY));
     var ty = (-lyrCur).toFixed(2);
     // timeupdate 约每秒触发多次；目标位移真的没变时不重复写 transform，避免合成抖动。
@@ -1402,9 +1406,25 @@
         el.classList.toggle('far', j !== idx && Math.abs(j - idx) > 1);
         el.classList.toggle('past', j < idx);
       });
+      /* Pro：当前行字号有 1.08em 过渡，等字号落定后再校正一次中线，避免居中偏下 */
+      clearTimeout(lyrRefineTimer); clearTimeout(lyrRefineTimer2);
+      if (idx >= 0 && document.documentElement.getAttribute('data-skin') === 'pro') {
+        var refine = function () {
+          if (lastLyrIdx === idx && !lyrDragging && Date.now() >= lyrPauseUntil && lyrItems[idx]) {
+            lyrAlign(lyrItems[idx], true);
+          }
+        };
+        lyrRefineTimer = setTimeout(refine, 460);
+        lyrRefineTimer2 = setTimeout(refine, 1500);
+      }
     }
     if (idx >= 0 && lyrItems[idx] && !lyrDragging && Date.now() >= lyrPauseUntil) {
       lyrAlign(lyrItems[idx], !lyrPlaced);
+      lyrPlaced = true;
+    } else if (idx < 0 && lyrItems[0] && !lyrDragging && Date.now() >= lyrPauseUntil &&
+      document.documentElement.getAttribute('data-skin') === 'pro') {
+      /* Pro：开唱前把第一行先摆到舞台中线，避免歌词贴着底部胶囊 */
+      lyrAlign(lyrItems[0], !lyrPlaced);
       lyrPlaced = true;
     }
   }

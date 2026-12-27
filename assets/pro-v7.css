@@ -769,7 +769,7 @@ html[data-skin="pro"] #app .v7-tiles > #v7Daily .v7d-in{display:flex!important; 
 /* lyric glyph layer: base app.css/v11 put text inside .content > .content-text */
 html[data-skin="pro"] #app #player #lyrTrack .lrc-line{align-items:center!important; justify-content:center!important}
 html[data-skin="pro"] #app #player #lyrTrack .lrc-line .content{
-  display:block!important; width:100%!important; text-align:center!important;
+  display:block!important; width:100%!important; text-align:center!important; text-wrap:balance!important;
   font-family:var(--v7-sans)!important; font-weight:900!important; font-size:1em!important; line-height:1.36!important;
   letter-spacing:-.035em!important; color:inherit!important; -webkit-text-fill-color:currentColor!important;
   background:none!important; text-shadow:none!important; margin:0!important; padding:0!important;
@@ -1036,3 +1036,43 @@ html[data-skin="pro"] .cap-ov .cap-today .cap-weather{
   background:var(--v7-bg)!important; border-color:var(--v7-line)!important; color:var(--v7-ink)!important;
 }
 html[data-skin="pro"] .cap-ov .cap-today .cap-weather *{color:var(--v7-ink)!important}
+
+/* ============================================================
+   V7.1 PLAYER LAYOUT FIX — full-height stage, bottom capsule,
+   centered lyric track (all Pro viewports)
+   ============================================================ */
+html[data-skin="pro"] #app #player #lyrTrack{padding:50vh 0!important}
+html[data-skin="pro"] #app #player .p-body{overflow:hidden!important}
+html[data-skin="pro"] #app #player .p-foot.hidden{
+  opacity:1!important; visibility:visible!important; pointer-events:auto!important; transform:none!important; filter:none!important;
+}
+@media(max-width:899px){
+  html[data-skin="pro"] #app #player .p-top{
+    position:absolute!important; top:0!important; left:0!important; right:0!important;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 0!important; pointer-events:none!important;
+  }
+  html[data-skin="pro"] #app #player .p-pages{
+    position:absolute!important; inset:0!important; width:200%!important; height:100%!important; padding:0!important;
+  }
+  html[data-skin="pro"] #app #player .p-page{height:100%!important}
+  html[data-skin="pro"] #app #player .pp2{padding:0!important; height:100%!important}
+  html[data-skin="pro"] #app #player .pp2 .p-body{
+    inset:calc(70px + env(safe-area-inset-top)) 0 calc(160px + env(safe-area-inset-bottom))!important;
+    padding:0 26px!important;
+  }
+  html[data-skin="pro"] #app #player .pp1{
+    height:100%!important; justify-content:flex-start!important;
+    padding:calc(106px + env(safe-area-inset-top)) 22px calc(160px + env(safe-area-inset-bottom))!important;
+  }
+  html[data-skin="pro"] #app #player .p-foot{
+    position:absolute!important; left:0!important; right:0!important; bottom:0!important;
+    height:auto!important; padding:0 12px calc(16px + env(safe-area-inset-bottom))!important;
+    background:none!important;
+  }
+  html[data-skin="pro"] #app #player .p-dock{
+    width:100%!important; left:auto!important; right:auto!important; bottom:auto!important; transform:none!important;
+  }
+  html[data-skin="pro"] #app #player .p-dots{
+    display:flex!important; bottom:calc(128px + env(safe-area-inset-bottom))!important;
+  }
+}
