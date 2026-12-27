@@ -1212,3 +1212,34 @@ html[data-skin="pro"][data-theme="light"] #pBg{opacity:.05!important; filter:blu
   html[data-skin="pro"] #pWash{background:radial-gradient(900px 520px at 18% 8%, rgba(232,95,61,.10), transparent 62%), radial-gradient(760px 480px at 92% 88%, rgba(91,108,240,.08), transparent 66%)!important}
   html[data-skin="pro"][data-theme="dark"] #pWash{background:radial-gradient(900px 520px at 18% 8%, rgba(255,122,89,.10), transparent 62%), radial-gradient(760px 480px at 92% 88%, rgba(124,140,255,.09), transparent 66%)!important}
 }
+/* decorative lyric glows: replace legacy mint/teal with coral + iris (color only) */
+html[data-skin="pro"] #player .lyr::before{
+  background:
+    radial-gradient(42% 42% at 82% 22%, rgba(255,122,89,.13), transparent 70%),
+    radial-gradient(46% 46% at 14% 80%, rgba(124,140,255,.16), transparent 72%)!important;
+}
+html[data-skin="pro"] #player .lyr::after{background:none!important; opacity:0!important}
+html[data-skin="pro"][data-theme="light"] #player .lyr::before{
+  background:
+    radial-gradient(42% 42% at 82% 22%, rgba(232,95,61,.08), transparent 70%),
+    radial-gradient(46% 46% at 14% 80%, rgba(91,108,240,.09), transparent 72%)!important;
+}
+/* desktop split stage: right column lyrics stay crisp (no entrance blur ghost) */
+@media(min-width:900px){
+  html[data-skin="pro"] #player .pp2{filter:none!important}
+  html[data-skin="pro"] #player .p-body{filter:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important}
+  html[data-skin="pro"] #player #lyrTrack .lrc-line{filter:none!important}
+  html[data-skin="pro"] #player #lyrTrack .lrc-line.far{opacity:.30!important}
+  html[data-skin="pro"][data-theme="dark"] #player #lyrTrack .lrc-line{color:rgba(255,255,255,.34)!important}
+  html[data-skin="pro"][data-theme="dark"] #player #lyrTrack .lrc-line.far{opacity:.55!important}
+  html[data-skin="pro"][data-theme="dark"] #player #lyrTrack .lrc-line.near{opacity:.78!important}
+  html[data-skin="pro"][data-theme="dark"] #player #lyrTrack .lrc-line.on,
+  html[data-skin="pro"][data-theme="dark"] #player #lyrTrack .lrc-line.on .content,
+  html[data-skin="pro"][data-theme="dark"] #player #lyrTrack .lrc-line.on .content-text{
+    color:#fff8f1!important; -webkit-text-fill-color:#fff8f1!important;
+  }
+  html[data-skin="pro"][data-theme="light"] #player #lyrTrack .lrc-line.far{opacity:.75!important}
+}
+/* remove legacy lyric glow pseudo layers entirely in Pro (no teal, no rectangle seams) */
+html[data-skin="pro"] #player .lyr::before,
+html[data-skin="pro"] #player .lyr::after{display:none!important; background:none!important; content:none!important}
