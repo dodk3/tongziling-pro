@@ -12,6 +12,7 @@ public sealed class FluidPluginSettings : ObservableObject
     private bool _keepPlayingAfterSchool = true;
     private int _resumeDelayIndex = 1;
     private bool _autoLaunchBridge = true;
+    private bool _enableTopBarClick = true;
 
     public string BridgeUrl
     {
@@ -56,6 +57,13 @@ public sealed class FluidPluginSettings : ObservableObject
     {
         get => _autoLaunchBridge;
         set => SetProperty(ref _autoLaunchBridge, value);
+    }
+
+    /// <summary>实验性：解除 ClassIsland 正常模式主窗口鼠标穿透，让顶栏组件按钮可点击。</summary>
+    public bool EnableTopBarClick
+    {
+        get => _enableTopBarClick;
+        set => SetProperty(ref _enableTopBarClick, value);
     }
 
     public string HostPort

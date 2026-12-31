@@ -31,6 +31,8 @@
                     </StackPanel>
                     <CheckBox Content="自动启动随插件附带的本机 Bridge（Windows / Linux 均随插件附带）"
                               IsChecked="{Binding Settings.AutoLaunchBridge, Mode=TwoWay}"/>
+                    <CheckBox Content="允许鼠标点击顶栏组件按钮（实验性：解除 ClassIsland 默认窗口穿透；Linux 只放行组件区域，Windows 放行整条顶栏）"
+                              IsChecked="{Binding Settings.EnableTopBarClick, Mode=TwoWay}"/>
                 </StackPanel>
             </Border>
 
@@ -60,7 +62,7 @@
                     CornerRadius="10" Padding="16">
                 <StackPanel Spacing="8">
                     <TextBlock Text="组件外观" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Text="在 ClassIsland 主界面右键组件或进入「组件列表」配置样式：胶囊 44px / 标准 76px / 歌词舞台 298px，可分别开关封面、歌词、进度与控制键。" FontSize="12.5" TextWrapping="Wrap"
+                    <TextBlock Text="顶栏组件按 ClassIsland 的 40px 栏高排版：胶囊 / 标准 / 歌词舞台三种样式，可在「组件列表」配置，并分别开关封面、歌词、进度与控制键。" FontSize="12.5" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                     <TextBlock Text="网页端打开 Fluid Cloud Pro 并开始播放后会自动连接本机 Bridge；安卓端与离线状态下不阻塞播放。云端 Relay 兜底保留，旧的 ClassIsland 上报接口保持兼容。" FontSize="12.5" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>

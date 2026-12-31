@@ -156,7 +156,7 @@
       }).join('') : '<div class="v14-empty">暂时没有新通知</div>';
       var tk = token(), rl = relay();
       var ci = '<div class="v14-card"><div class="v14-u"><div class="v14-av">📅</div><div class="bd"><b>ClassIsland 原生组件</b><small>顶栏显示歌曲、歌词与课表，随上下课自动暂停 / 恢复</small></div></div>' +
-        '<div class="v14-ci-set"><b>Fluid Cloud 正在播放</b>：下载 <a href="download/FluidCloud.Island-1.0.1.cipx" download style="color:#ffb89a">ClassIsland 插件 .cipx</a> 导入 ClassIsland 2；再运行 <a href="download/fluid-bridge-windows-amd64.exe" download style="color:#ffb89a">本机 Bridge（Windows / Linux）</a>，保持 Fluid Cloud Pro 播放页打开即可自动连接。<br>' +
+        '<div class="v14-ci-set"><b>Fluid Cloud 正在播放</b>：下载 <a href="download/FluidCloud.Island-1.0.2.cipx" download style="color:#ffb89a">ClassIsland 插件 .cipx</a> 导入 ClassIsland 2；再运行 <a href="download/fluid-bridge-windows-amd64.exe" download style="color:#ffb89a">本机 Bridge（Windows / Linux）</a>，保持 Fluid Cloud Pro 播放页打开即可自动连接。<br>' +
         '<span style="opacity:.72">旧版云端课表上报仍兼容：</span>在 ClassIsland 自动化里执行仓库 <code>tools/classisland/fc-classisland.ps1</code>。<br>上报地址：<code>' + esc(rl) + '/api/v4/classisland/report</code><br>你的令牌：<code>' + esc(tk ? tk.slice(0, 10) + '…' + tk.slice(-6) : '请先登录') + '</code><br><button class="v14-btn" id="v14CopyCi" style="margin-top:8px;border-radius:999px;padding:7px 13px;font-size:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff">复制上报命令</button></div></div>';
       box.innerHTML = head + items + ci;
       var ra = document.getElementById('v14ReadAll');

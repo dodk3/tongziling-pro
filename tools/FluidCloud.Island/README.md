@@ -36,4 +36,5 @@ fluid-bridge-windows-amd64.exe --addr 127.0.0.1:17890
 ## ClassIsland Linux 实测说明（2.1.0.1）
 
 - 插件可在 ClassIsland 2.1.0.1 Linux 自包含版正常加载并渲染顶栏组件，连接 `ws://127.0.0.1:17890` 同上。
-- ClassIsland 2.1.0.1 已正式禁用主窗口「启用鼠标点击」，主窗口默认按鼠标穿透（X11 ShapeInput 为空）运行，因此顶栏上的播放控制按钮在正常模式下无法用鼠标点击；可使用 Fluid Cloud Pro 网页/安卓端、Bridge 控制台控制播放。
+- ClassIsland 2.1.0.1 已正式禁用主窗口「启用鼠标点击」，主窗口默认按鼠标穿透（X11 ShapeInput 为空）运行。
+- 插件 1.0.2 起新增「允许鼠标点击顶栏组件按钮」实验开关（默认开启）：Linux 通过 XFixes 把主窗口输入区域限制为组件自身矩形，顶栏上一首 / 播放暂停 / 下一首可以直接用鼠标点击；Windows 通过 ClassIsland 平台服务取消整窗穿透（整条顶栏可点）。关闭开关即恢复 ClassIsland 默认穿透。

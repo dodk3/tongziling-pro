@@ -4,5 +4,5 @@ description: 把 Fluid Cloud 当前歌曲、歌词和播放控制放进 ClassIsl
 entranceAssembly: "FluidCloud.Island.dll"
 url: https://dodk3.github.io/tongziling-pro/
 apiVersion: 2.0.0.0
-version: 1.0.1.0
+version: 1.0.2.0
 author: Fluid Cloud

@@ -1,11 +1,14 @@
 using System.ComponentModel;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Shared;
@@ -20,6 +23,12 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(6) };
 
     private readonly BridgeClient _bridge;
+    private readonly FluidPluginSettings? _pluginSettings;
+    private Window? _hostWindow;
+    private DispatcherTimer? _clickTimer;
+    private nint _xDisplay;
+    private bool _clickApplied;
+    private ContentPresenter? _hostContentPresenter;
     private FluidComponentSettings? _subscribedSettings;
     private bool _attached;
     private bool _hasTrack;
@@ -53,6 +62,12 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
     public FluidComponent(BridgeClient bridge)
     {
         _bridge = bridge;
+        try
+        {
+            _pluginSettings = IAppHost.GetService<FluidPluginSettings>();
+            if (_pluginSettings != null) _pluginSettings.PropertyChanged += OnPluginSettingsChanged;
+        }
+        catch { }
         InitializeComponent();
     }
 
@@ -73,11 +88,13 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
         _bridge.Changed += OnBridgeChanged;
         UpdateFromBridge();
         NotifyAll();
+        AttachClickRegion();
     }
 
     private void Visual_OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
         _attached = false;
+        DetachClickRegion();
         _bridge.Changed -= OnBridgeChanged;
         if (_subscribedSettings != null)
         {
@@ -87,6 +104,171 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
     }
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e) => Dispatcher.UIThread.Post(NotifyAll);
+
+    private void OnPluginSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(FluidPluginSettings.EnableTopBarClick)) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_pluginSettings?.EnableTopBarClick ?? true)
+            {
+                if (_hostContentPresenter != null) _hostContentPresenter.IsHitTestVisible = true;
+                ApplyClickRegion(true);
+                _clickTimer?.Start();
+            }
+            else
+            {
+                if (_hostContentPresenter != null) _hostContentPresenter.IsHitTestVisible = false;
+                _clickTimer?.Stop();
+                RestoreClickThrough();
+            }
+        });
+    }
+
+    private void AttachClickRegion()
+    {
+        try
+        {
+            _hostWindow = TopLevel.GetTopLevel(this) as Window;
+            if (_hostWindow == null || !(OperatingSystem.IsLinux() || OperatingSystem.IsWindows())) return;
+            // ClassIsland 的组件列表项把内容宿主设为 IsHitTestVisible=False，并在下层铺透明 Border 拦截指针；
+            // 仅在启用顶栏点击时单独放行本组件的宿主。
+            for (var v = this.GetVisualParent(); v != null; v = v.GetVisualParent())
+            {
+                if (v is ContentPresenter cp && cp.Name == "PART_ContentPresenter" && cp.Parent is Panel p && p.Name == "RootPanel")
+                {
+                    _hostContentPresenter = cp;
+                    cp.IsHitTestVisible = _pluginSettings?.EnableTopBarClick ?? true;
+                    break;
+                }
+            }
+            _hostWindow.LayoutUpdated += OnHostWindowLayoutUpdated;
+            if (_pluginSettings?.EnableTopBarClick ?? true)
+            {
+                _clickTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(400), DispatcherPriority.Background,
+                    (_, _) => ApplyClickRegion(false));
+                _clickTimer.Start();
+                Dispatcher.UIThread.Post(() => ApplyClickRegion(true), DispatcherPriority.Background);
+            }
+        }
+        catch { }
+    }
+
+    private void DetachClickRegion()
+    {
+        try
+        {
+            _clickTimer?.Stop();
+            if (_hostWindow != null) _hostWindow.LayoutUpdated -= OnHostWindowLayoutUpdated;
+            RestoreClickThrough();
+            if (_hostContentPresenter != null) { _hostContentPresenter.IsHitTestVisible = false; _hostContentPresenter = null; }
+            if (_xDisplay != 0)
+            {
+                XCloseDisplay(_xDisplay);
+                _xDisplay = 0;
+            }
+            _hostWindow = null;
+        }
+        catch { }
+    }
+
+    private void OnHostWindowLayoutUpdated(object? sender, EventArgs e) => ApplyClickRegion(false);
+
+    /// <summary>Linux 用 XFixes 把主窗口输入形状限制为组件矩形；Windows 调 ClassIsland 平台服务取消整窗穿透。</summary>
+    private void ApplyClickRegion(bool force)
+    {
+        var win = _hostWindow;
+        if (win == null || !_attached) return;
+        if (!(_pluginSettings?.EnableTopBarClick ?? true)) return;
+        if (OperatingSystem.IsLinux())
+        {
+            try
+            {
+                var handle = win.TryGetPlatformHandle()?.Handle ?? 0;
+                var origin = this.TranslatePoint(new Point(0, 0), win);
+                if (handle == 0 || origin == null) return;
+                var w = (int)Math.Ceiling(Bounds.Width);
+                var h = (int)Math.Ceiling(Bounds.Height);
+                if (w <= 0 || h <= 0) return;
+                if (_xDisplay == 0) _xDisplay = XOpenDisplay(null);
+                if (_xDisplay == 0) return;
+                var rect = new XRectangle { x = (short)Math.Max(0, origin.Value.X), y = (short)Math.Max(0, origin.Value.Y), width = (ushort)Math.Min(w, 32000), height = (ushort)Math.Min(h, 32000) };
+                var region = XFixesCreateRegion(_xDisplay, new[] { rect }, 1);
+                if (region == 0) return;
+                XFixesSetWindowShapeRegion(_xDisplay, handle, 2, 0, 0, region);
+                XFlush(_xDisplay);
+                XFixesDestroyRegion(_xDisplay, region);
+                _clickApplied = true;
+            }
+            catch { }
+        }
+        else if (OperatingSystem.IsWindows())
+        {
+            SetClassIslandClickThrough(false);
+            _clickApplied = true;
+        }
+    }
+
+    private void RestoreClickThrough()
+    {
+        if (!_clickApplied) return;
+        try
+        {
+            if (OperatingSystem.IsLinux() && _xDisplay != 0 && _hostWindow != null)
+            {
+                var handle = _hostWindow.TryGetPlatformHandle()?.Handle ?? 0;
+                if (handle != 0)
+                {
+                    var empty = XFixesCreateRegion(_xDisplay, null, 0);
+                    if (empty != 0)
+                    {
+                        XFixesSetWindowShapeRegion(_xDisplay, handle, 2, 0, 0, empty);
+                        XFlush(_xDisplay);
+                        XFixesDestroyRegion(_xDisplay, empty);
+                    }
+                }
+            }
+            else if (OperatingSystem.IsWindows() && _hostWindow != null)
+            {
+                SetClassIslandClickThrough(true);
+            }
+        }
+        catch { }
+        _clickApplied = false;
+    }
+
+    private void SetClassIslandClickThrough(bool transparent)
+    {
+        try
+        {
+            var win = _hostWindow;
+            if (win == null) return;
+            var asm = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "ClassIsland.Platforms.Abstractions");
+            var psType = asm?.GetType("ClassIsland.Platforms.Abstraction.PlatformServices");
+            var svc = psType?.GetProperty("WindowPlatformService", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+            var enumType = asm?.GetType("ClassIsland.Platforms.Abstraction.Enums.WindowFeatures");
+            if (svc == null || enumType == null) return;
+            var method = svc.GetType().GetMethod("SetWindowFeature", new[] { typeof(TopLevel), enumType, typeof(bool) });
+            method?.Invoke(svc, new[] { (object)win, Enum.ToObject(enumType, 1), (object)transparent });
+        }
+        catch { }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct XRectangle
+    {
+        public short x;
+        public short y;
+        public ushort width;
+        public ushort height;
+    }
+
+    [DllImport("libX11.so.6")] private static extern nint XOpenDisplay(string? display);
+    [DllImport("libX11.so.6")] private static extern int XCloseDisplay(nint display);
+    [DllImport("libX11.so.6")] private static extern int XFlush(nint display);
+    [DllImport("libXfixes.so.3")] private static extern nint XFixesCreateRegion(nint display, XRectangle[]? rectangles, int nrectangles);
+    [DllImport("libXfixes.so.3")] private static extern void XFixesSetWindowShapeRegion(nint display, nint window, int shapeKind, int xOff, int yOff, nint region);
+    [DllImport("libXfixes.so.3")] private static extern void XFixesDestroyRegion(nint display, nint region);
 
     private void OnBridgeChanged(object? sender, EventArgs e)
     {
