@@ -29,7 +29,7 @@
                         <TextBlock Text="默认 127.0.0.1:17890" FontSize="12" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
-                    <CheckBox Content="自动启动随插件附带的本机 Bridge（Windows：fluid-bridge-windows-amd64.exe）"
+                    <CheckBox Content="自动启动随插件附带的本机 Bridge（Windows / Linux 均随插件附带）"
                               IsChecked="{Binding Settings.AutoLaunchBridge, Mode=TwoWay}"/>
                 </StackPanel>
             </Border>

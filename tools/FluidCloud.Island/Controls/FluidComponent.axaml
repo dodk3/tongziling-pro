@@ -7,23 +7,23 @@
                         xmlns:local="clr-namespace:FluidCloud.Island.Controls"
                         xmlns:controls="clr-namespace:ClassIsland.Core.Abstractions.Controls;assembly=ClassIsland.Core"
                         xmlns:models="clr-namespace:FluidCloud.Island.Models"
-                        mc:Ignorable="d" d:DesignHeight="120" d:DesignWidth="520"
+                        mc:Ignorable="d" d:DesignHeight="40" d:DesignWidth="520"
                         AttachedToVisualTree="Visual_OnAttachedToVisualTree"
                         DetachedFromVisualTree="Visual_OnDetachedFromVisualTree">
     <Grid DataContext="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=local:FluidComponent}}" VerticalAlignment="Center">
 
-        <!-- 紧凑样式：胶囊 / 标准 -->
+        <!-- 紧凑样式：胶囊 / 标准（ClassIsland 顶栏组件最大高度为 40，所有内容按 40 内排版） -->
         <Border IsVisible="{Binding IsCompact}"
                 Background="#E614171F"
-                CornerRadius="13" Padding="9,5"
+                CornerRadius="12" Padding="8,3"
                 VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="7">
                 <Border IsVisible="{Binding ShowCoverCompact}"
                         Width="{Binding CoverSize}" Height="{Binding CoverSize}"
                         CornerRadius="{Binding CoverRadius}" ClipToBounds="True"
                         Background="#FF5E3A" VerticalAlignment="Center">
                     <Grid>
-                        <TextBlock Text="F" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF"
+                        <TextBlock Text="F" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    IsVisible="{Binding !HasCover}"/>
                         <Image Source="{Binding CoverBitmap}" Stretch="UniformToFill"
@@ -31,55 +31,55 @@
                     </Grid>
                 </Border>
 
-                <StackPanel VerticalAlignment="Center" Spacing="1" MaxWidth="128">
-                    <TextBlock Text="{Binding Title}" Foreground="#F5F7FB" FontSize="12.5" FontWeight="SemiBold"
+                <StackPanel VerticalAlignment="Center" Spacing="0" MaxWidth="124">
+                    <TextBlock Text="{Binding Title}" Foreground="#F5F7FB" FontSize="12" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Subtitle}" Foreground="#A8B0C2" FontSize="10"
-                               TextTrimming="CharacterEllipsis" IsVisible="{Binding !ShowCompactCenter}"/>
+                    <TextBlock Text="{Binding Subtitle}" Foreground="#A8B0C2" FontSize="8.5"
+                               TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
 
-                <StackPanel IsVisible="{Binding ShowCompactCenter}" VerticalAlignment="Center" MaxWidth="210" Margin="4,0,2,0" Spacing="2">
-                    <TextBlock IsVisible="{Binding ShowLyricRow}" Text="{Binding LyricCur}" Foreground="#F5F7FB" FontSize="11.5"
+                <StackPanel IsVisible="{Binding ShowCompactCenter}" VerticalAlignment="Center" MaxWidth="210" Margin="2,0,2,0" Spacing="3">
+                    <TextBlock IsVisible="{Binding ShowLyricRow}" Text="{Binding LyricCur}" Foreground="#F5F7FB" FontSize="11"
                                TextTrimming="CharacterEllipsis"/>
                     <ProgressBar IsVisible="{Binding ShowProgressCompact}" Value="{Binding ProgressPercent}"
-                                 Maximum="100" Width="160" Height="2" MinWidth="0"
+                                 Maximum="100" Width="160" Height="2" MinWidth="0" Padding="0"
                                  Foreground="#FF7A4A" Background="#2AFFFFFF"/>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
                     <Button IsVisible="{Binding ShowFullControls}" Click="OnPrevClick"
-                            Width="26" Height="26" MinWidth="0" Padding="0" CornerRadius="13"
+                            Width="24" Height="24" MinWidth="0" Padding="0" CornerRadius="12"
                             Background="Transparent" BorderThickness="0">
-                        <Path Data="M6 5H8V19H6ZM17 5V19L9 12Z" Fill="#DDE2EE" Width="11" Height="11" Stretch="Uniform"/>
+                        <Path Data="M6 5H8V19H6ZM17 5V19L9 12Z" Fill="#DDE2EE" Width="10" Height="10" Stretch="Uniform"/>
                     </Button>
                     <Button Click="OnToggleClick"
-                            Width="28" Height="28" MinWidth="0" Padding="0" CornerRadius="14"
+                            Width="26" Height="26" MinWidth="0" Padding="0" CornerRadius="13"
                             Background="#F2F3F7" BorderThickness="0">
-                        <Panel Width="12" Height="12">
+                        <Panel Width="11" Height="11">
                             <Path IsVisible="{Binding IsPlaying}" Data="M6 5H10V19H6ZM14 5H18V19H14Z" Fill="#11131A" Stretch="Uniform"/>
                             <Path IsVisible="{Binding IsNotPlaying}" Data="M8 5L19 12L8 19Z" Fill="#11131A" Stretch="Uniform"/>
                         </Panel>
                     </Button>
                     <Button IsVisible="{Binding ShowFullControls}" Click="OnNextClick"
-                            Width="26" Height="26" MinWidth="0" Padding="0" CornerRadius="13"
+                            Width="24" Height="24" MinWidth="0" Padding="0" CornerRadius="12"
                             Background="Transparent" BorderThickness="0">
-                        <Path Data="M16 5H18V19H16ZM7 5L15 12L7 19Z" Fill="#DDE2EE" Width="11" Height="11" Stretch="Uniform"/>
+                        <Path Data="M16 5H18V19H16ZM7 5L15 12L7 19Z" Fill="#DDE2EE" Width="10" Height="10" Stretch="Uniform"/>
                     </Button>
                 </StackPanel>
             </StackPanel>
         </Border>
 
-        <!-- 歌词舞台样式 -->
+        <!-- 歌词舞台样式：40px 高度内的三行歌词舞台 -->
         <Border IsVisible="{Binding IsStage}"
                 Background="#E614171F"
-                CornerRadius="16" Padding="14"
-                VerticalAlignment="Center" MaxWidth="660">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                CornerRadius="14" Padding="9,3"
+                VerticalAlignment="Center" MaxWidth="760">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
                 <Border Grid.Column="0" Width="{Binding CoverSize}" Height="{Binding CoverSize}"
-                        CornerRadius="12" ClipToBounds="True"
+                        CornerRadius="{Binding CoverRadius}" ClipToBounds="True"
                         Background="#FF5E3A" VerticalAlignment="Center">
                     <Grid>
-                        <TextBlock Text="F" FontSize="28" FontWeight="Bold" Foreground="#FFFFFF"
+                        <TextBlock Text="F" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    IsVisible="{Binding !HasCover}"/>
                         <Image Source="{Binding CoverBitmap}" Stretch="UniformToFill"
@@ -87,51 +87,50 @@
                     </Grid>
                 </Border>
 
-                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding Title}" Foreground="#F5F7FB" FontSize="15" FontWeight="SemiBold"
-                                   TextTrimming="CharacterEllipsis" MaxWidth="280" VerticalAlignment="Center"/>
-                        <Border IsVisible="{Binding HasClassBadge}" Background="#2BFF7A4A" CornerRadius="8"
-                                Padding="7,2" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding ClassBadge}" Foreground="#FFB89A" FontSize="10.5"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0" MaxWidth="140">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="{Binding Title}" Foreground="#F5F7FB" FontSize="10.5" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="102" VerticalAlignment="Center"/>
+                        <Border IsVisible="{Binding HasClassBadge}" Background="#2BFF7A4A" CornerRadius="6"
+                                Padding="4,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ClassBadge}" Foreground="#FFB89A" FontSize="8"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="{Binding Subtitle}" Foreground="#A8B0C2" FontSize="11"
+                    <TextBlock Text="{Binding Subtitle}" Foreground="#A8B0C2" FontSize="8"
+                               TextTrimming="CharacterEllipsis" MaxWidth="134"/>
+                    <ProgressBar IsVisible="{Binding ShowProgressStageInfo}" Value="{Binding ProgressPercent}"
+                                 Maximum="100" Height="2" MinWidth="0" Width="120" Margin="0,2,0,0" Padding="0"
+                                 Foreground="#FF7A4A" Background="#2AFFFFFF"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" IsVisible="{Binding ShowLyricStage}" VerticalAlignment="Center" Spacing="0" MaxWidth="420">
+                    <TextBlock Text="{Binding LyricPrev}" Foreground="#70788A" FontSize="7.5"
+                               TextTrimming="CharacterEllipsis" IsVisible="{Binding HasLyricPrev}"/>
+                    <TextBlock Text="{Binding LyricCur}" Foreground="#F5F7FB" FontSize="10" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding LyricNext}" Foreground="#70788A" FontSize="7.5"
+                               TextTrimming="CharacterEllipsis" IsVisible="{Binding HasLyricNext}"/>
+                    <ProgressBar IsVisible="{Binding ShowProgressStageLyric}" Value="{Binding ProgressPercent}"
+                                 Maximum="100" Height="2" MinWidth="60" Margin="0,1,0,0" Padding="0"
+                                 Foreground="#FF7A4A" Background="#2AFFFFFF"/>
+                </StackPanel>
 
-                    <StackPanel IsVisible="{Binding ShowLyricStage}" Margin="0,5,0,0" Spacing="1">
-                        <TextBlock Text="{Binding LyricPrev}" Foreground="#70788A" FontSize="11"
-                                   TextTrimming="CharacterEllipsis" IsVisible="{Binding HasLyricPrev}"/>
-                        <TextBlock Text="{Binding LyricCur}" Foreground="#F5F7FB" FontSize="13.5" FontWeight="SemiBold"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding LyricNext}" Foreground="#70788A" FontSize="11"
-                                   TextTrimming="CharacterEllipsis" IsVisible="{Binding HasLyricNext}"/>
-                    </StackPanel>
-
-                    <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding ShowProgressStage}" Margin="0,7,0,0">
-                        <TextBlock Grid.Column="0" Text="{Binding TimeText}" Foreground="#A8B0C2" FontSize="10"
-                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                            <Button Click="OnPrevClick" Width="26" Height="26" MinWidth="0" Padding="0" CornerRadius="13"
-                                    Background="Transparent" BorderThickness="0">
-                                <Path Data="M6 5H8V19H6ZM17 5V19L9 12Z" Fill="#DDE2EE" Width="11" Height="11" Stretch="Uniform"/>
-                            </Button>
-                            <Button Click="OnToggleClick" Width="28" Height="28" MinWidth="0" Padding="0" CornerRadius="14"
-                                    Background="#F2F3F7" BorderThickness="0">
-                                <Panel Width="12" Height="12">
-                                    <Path IsVisible="{Binding IsPlaying}" Data="M6 5H10V19H6ZM14 5H18V19H14Z" Fill="#11131A" Stretch="Uniform"/>
-                                    <Path IsVisible="{Binding IsNotPlaying}" Data="M8 5L19 12L8 19Z" Fill="#11131A" Stretch="Uniform"/>
-                                </Panel>
-                            </Button>
-                            <Button Click="OnNextClick" Width="26" Height="26" MinWidth="0" Padding="0" CornerRadius="13"
-                                    Background="Transparent" BorderThickness="0">
-                                <Path Data="M16 5H18V19H16ZM7 5L15 12L7 19Z" Fill="#DDE2EE" Width="11" Height="11" Stretch="Uniform"/>
-                            </Button>
-                        </StackPanel>
-                        <ProgressBar Grid.Column="2" Value="{Binding ProgressPercent}" Maximum="100"
-                                     Height="3" MinWidth="90" Margin="10,0,4,0" VerticalAlignment="Center"
-                                     Foreground="#FF7A4A" Background="#2AFFFFFF"/>
-                    </Grid>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                    <Button Click="OnPrevClick" Width="24" Height="24" MinWidth="0" Padding="0" CornerRadius="12"
+                            Background="Transparent" BorderThickness="0">
+                        <Path Data="M6 5H8V19H6ZM17 5V19L9 12Z" Fill="#DDE2EE" Width="10" Height="10" Stretch="Uniform"/>
+                    </Button>
+                    <Button Click="OnToggleClick" Width="26" Height="26" MinWidth="0" Padding="0" CornerRadius="13"
+                            Background="#F2F3F7" BorderThickness="0">
+                        <Panel Width="11" Height="11">
+                            <Path IsVisible="{Binding IsPlaying}" Data="M6 5H10V19H6ZM14 5H18V19H14Z" Fill="#11131A" Stretch="Uniform"/>
+                            <Path IsVisible="{Binding IsNotPlaying}" Data="M8 5L19 12L8 19Z" Fill="#11131A" Stretch="Uniform"/>
+                        </Panel>
+                    </Button>
+                    <Button Click="OnNextClick" Width="24" Height="24" MinWidth="0" Padding="0" CornerRadius="12"
+                            Background="Transparent" BorderThickness="0">
+                        <Path Data="M16 5H18V19H16ZM7 5L15 12L7 19Z" Fill="#DDE2EE" Width="10" Height="10" Stretch="Uniform"/>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>

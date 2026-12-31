@@ -18,7 +18,7 @@ fluid-bridge-windows-amd64.exe --addr 127.0.0.1:17890
 
 - 状态控制台：<http://127.0.0.1:17890/>
 - 健康检查：<http://127.0.0.1:17890/health>
-- Linux 使用 `fluid-bridge-linux-amd64`，macOS 可自行用 Go 编译。
+- Linux 使用随插件附带的 `fluid-bridge-linux-amd64`（插件也会自动启动），macOS 可自行用 Go 编译。
 
 ## 使用
 
@@ -31,3 +31,9 @@ fluid-bridge-windows-amd64.exe --addr 127.0.0.1:17890
 
 - 网页端通过 HTTPS 访问 `ws://127.0.0.1` 时，部分浏览器可能按混合内容策略拦截；Chrome / Edge 通常允许本机回环地址。若被拦截，可在 Bridge 控制台或 ClassIsland 端控制播放。
 - 旧的 `/api/v4/classisland/report` 与 `/api/v4/classisland/now` 云端上报接口保持兼容，不强制迁移。
+
+
+## ClassIsland Linux 实测说明（2.1.0.1）
+
+- 插件可在 ClassIsland 2.1.0.1 Linux 自包含版正常加载并渲染顶栏组件，连接 `ws://127.0.0.1:17890` 同上。
+- ClassIsland 2.1.0.1 已正式禁用主窗口「启用鼠标点击」，主窗口默认按鼠标穿透（X11 ShapeInput 为空）运行，因此顶栏上的播放控制按钮在正常模式下无法用鼠标点击；可使用 Fluid Cloud Pro 网页/安卓端、Bridge 控制台控制播放。

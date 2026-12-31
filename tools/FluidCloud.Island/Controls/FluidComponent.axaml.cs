@@ -22,6 +22,7 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
     private readonly BridgeClient _bridge;
     private FluidComponentSettings? _subscribedSettings;
     private bool _attached;
+    private bool _hasTrack;
     private string _coverUrl = "";
     private Bitmap? _coverBitmap;
     private bool _hasCover;
@@ -98,6 +99,7 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
         var pb = _bridge.Playback;
         var lyric = pb.Lyric ?? new LyricState();
         var hasTrack = !string.IsNullOrWhiteSpace(pb.Title);
+        _hasTrack = hasTrack;
         _title = hasTrack ? pb.Title.Trim() : "Fluid Cloud";
         _isPlaying = hasTrack && pb.Playing;
         var artist = string.IsNullOrWhiteSpace(pb.Artist) ? "未知歌手" : pb.Artist.Trim();
@@ -228,15 +230,18 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
     public bool IsStandard => (S?.StyleIndex ?? 1) == 1;
     public bool IsStage => (S?.StyleIndex ?? 1) == 2;
     public bool IsCompact => IsCapsule || IsStandard;
-    public double CoverSize => IsStage ? 76 : IsCapsule ? 28 : 40;
-    public double CoverRadius => IsStage ? 12 : IsCapsule ? 8 : 10;
+    public double CoverSize => IsStage ? 30 : IsCapsule ? 22 : 28;
+    public CornerRadius CoverRadius => new(IsStage ? 9 : IsCapsule ? 7 : 8);
     public bool ShowCoverCompact => IsCompact && (S?.ShowCover ?? true);
     public bool ShowLyricRow => IsStandard && (S?.ShowLyric ?? true);
     public bool ShowProgressCompact => IsStandard && (S?.ShowProgress ?? true);
-    public bool ShowCompactCenter => IsStandard && ((S?.ShowLyric ?? true) || (S?.ShowProgress ?? true));
+    public bool ShowCompactCenter => IsStandard && _hasTrack && ((S?.ShowLyric ?? true) || (S?.ShowProgress ?? true));
     public bool ShowFullControls => IsStandard;
+    public bool HasTrack => _hasTrack;
     public bool ShowLyricStage => IsStage && (S?.ShowLyric ?? true);
     public bool ShowProgressStage => IsStage && (S?.ShowProgress ?? true);
+    public bool ShowProgressStageInfo => ShowProgressStage && !ShowLyricStage;
+    public bool ShowProgressStageLyric => ShowProgressStage && ShowLyricStage;
 
     public string Title => _title;
     public string Subtitle => _subtitle;
@@ -270,9 +275,12 @@ public partial class FluidComponent : ComponentBase<FluidComponentSettings>, INo
         Notify(nameof(ShowLyricRow));
         Notify(nameof(ShowProgressCompact));
         Notify(nameof(ShowCompactCenter));
+        Notify(nameof(HasTrack));
         Notify(nameof(ShowFullControls));
         Notify(nameof(ShowLyricStage));
         Notify(nameof(ShowProgressStage));
+        Notify(nameof(ShowProgressStageInfo));
+        Notify(nameof(ShowProgressStageLyric));
         Notify(nameof(Title));
         Notify(nameof(Subtitle));
         Notify(nameof(LyricPrev));
