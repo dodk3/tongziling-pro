@@ -1,6 +1,0 @@
-# Nuxt 4
-.nuxt/
-.output/
-node_modules/
-.dist/
-dist
