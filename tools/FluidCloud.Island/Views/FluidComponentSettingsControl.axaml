@@ -1,0 +1,46 @@
+<controls:ComponentBase x:TypeArguments="models:FluidComponentSettings"
+                        x:Class="FluidCloud.Island.Views.FluidComponentSettingsControl"
+                        xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                        xmlns:local="clr-namespace:FluidCloud.Island.Views"
+                        xmlns:controls="clr-namespace:ClassIsland.Core.Abstractions.Controls;assembly=ClassIsland.Core"
+                        xmlns:models="clr-namespace:FluidCloud.Island.Models"
+                        mc:Ignorable="d" d:DesignHeight="420" d:DesignWidth="420">
+    <ScrollViewer>
+        <StackPanel DataContext="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=local:FluidComponentSettingsControl}}"
+                    Margin="0" Spacing="14">
+            <StackPanel Spacing="6">
+                <TextBlock Text="组件样式" FontWeight="SemiBold" FontSize="14"/>
+                <ComboBox SelectedIndex="{Binding Settings.StyleIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                    <ComboBoxItem Content="胶囊 · 44px 封面 + 歌名 + 播放键"/>
+                    <ComboBoxItem Content="标准 · 歌曲 + 歌词 + 进度 + 控制键"/>
+                    <ComboBoxItem Content="歌词舞台 · 大封面 + 三行歌词"/>
+                </ComboBox>
+                <TextBlock Text="胶囊适合窄顶栏；标准显示完整控制；舞台适合宽顶栏或歌词展示。" FontSize="12"
+                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="显示内容" FontWeight="SemiBold" FontSize="14"/>
+                <CheckBox Content="显示专辑封面" IsChecked="{Binding Settings.ShowCover, Mode=TwoWay}"/>
+                <CheckBox Content="显示歌词" IsChecked="{Binding Settings.ShowLyric, Mode=TwoWay}"/>
+                <CheckBox Content="显示播放进度" IsChecked="{Binding Settings.ShowProgress, Mode=TwoWay}"/>
+                <CheckBox Content="标准样式始终显示上一首 / 下一首" IsChecked="{Binding Settings.AlwaysShowControls, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="12">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="组件实际数据" FontWeight="SemiBold" FontSize="13"/>
+                    <TextBlock Text="歌名 / 歌手 / 歌词（上中下行）/ 进度时间 / 课表徽标（上课中、课间、拖堂、放学）" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="课表自动暂停与课间恢复在插件设置页中配置。" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</controls:ComponentBase>

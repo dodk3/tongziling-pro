@@ -1,0 +1,71 @@
+<controls:SettingsPageBase x:Class="FluidCloud.Island.Views.FluidSettingsPage"
+      xmlns="https://github.com/avaloniaui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:controls="clr-namespace:ClassIsland.Core.Abstractions.Controls;assembly=ClassIsland.Core"
+      mc:Ignorable="d" d:DesignHeight="620" d:DesignWidth="760"
+      Loaded="OnLoaded" Unloaded="OnUnloaded">
+    <ScrollViewer>
+        <StackPanel MaxWidth="740" Spacing="14" Margin="0,4,0,24">
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Fluid Cloud 播放组件" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock Text="连接 Fluid Cloud Pro（网页 / 安卓）的播放状态，在 ClassIsland 顶栏显示当前歌曲与歌词，并随上下课自动暂停、恢复。" FontSize="12.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="本机 Bridge" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding StatusText}" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="连接地址" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Endpoint}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="重新连接" Click="OnReconnectClick"/>
+                        <TextBox Text="{Binding Settings.BridgeUrl, Mode=TwoWay}" Width="220" VerticalAlignment="Center"/>
+                        <TextBlock Text="默认 127.0.0.1:17890" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                    <CheckBox Content="自动启动随插件附带的本机 Bridge（Windows：fluid-bridge-windows-amd64.exe）"
+                              IsChecked="{Binding Settings.AutoLaunchBridge, Mode=TwoWay}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="上下课联动" FontSize="15" FontWeight="SemiBold"/>
+                    <CheckBox Content="上课时自动暂停播放" IsChecked="{Binding Settings.AutoPauseOnClass, Mode=TwoWay}"/>
+                    <CheckBox Content="课间自动恢复播放（只恢复上课前正在播放的歌曲，用户自己暂停的不恢复）"
+                              IsChecked="{Binding Settings.AutoResumeOnBreak, Mode=TwoWay}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="课间恢复延迟" FontSize="13" VerticalAlignment="Center"/>
+                        <ComboBox SelectedIndex="{Binding Settings.ResumeDelayIndex, Mode=TwoWay}" Width="150">
+                            <ComboBoxItem Content="0.5 秒"/>
+                            <ComboBoxItem Content="1.2 秒（默认）"/>
+                            <ComboBoxItem Content="2.0 秒"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <CheckBox Content="拖堂时跟随（显示拖堂标记并在拖堂期间保持暂停）" IsChecked="{Binding Settings.FollowOverrun, Mode=TwoWay}"/>
+                    <CheckBox Content="放学后保持播放（关闭后放学会暂停）" IsChecked="{Binding Settings.KeepPlayingAfterSchool, Mode=TwoWay}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="组件外观" FontSize="15" FontWeight="SemiBold"/>
+                    <TextBlock Text="在 ClassIsland 主界面右键组件或进入「组件列表」配置样式：胶囊 44px / 标准 76px / 歌词舞台 298px，可分别开关封面、歌词、进度与控制键。" FontSize="12.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="网页端打开 Fluid Cloud Pro 并开始播放后会自动连接本机 Bridge；安卓端与离线状态下不阻塞播放。云端 Relay 兜底保留，旧的 ClassIsland 上报接口保持兼容。" FontSize="12.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</controls:SettingsPageBase>

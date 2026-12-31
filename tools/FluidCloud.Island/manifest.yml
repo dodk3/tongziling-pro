@@ -1,0 +1,8 @@
+id: fluidcloud.classisland
+name: Fluid Cloud 正在播放
+description: 把 Fluid Cloud 当前歌曲、歌词和播放控制放进 ClassIsland 主界面，并跟随上下课自动暂停与恢复。
+entranceAssembly: "FluidCloud.Island.dll"
+url: https://dodk3.github.io/tongziling-pro/
+apiVersion: 2.0.0.0
+version: 1.0.0.0
+author: Fluid Cloud
